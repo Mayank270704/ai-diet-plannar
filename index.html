@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Diet Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="app-container">
+
+    <header class="header">
+      <h1>AI Diet Planner</h1>
+      <p>Your personalized nutrition assistant</p>
+    </header>
+
+    <!-- USER INPUT CARD -->
+    <section class="card">
+      <h2>Tell us about you</h2>
+
+      <form id="diet-form" class="form-grid">
+
+        <div class="field">
+          <label>Age</label>
+          <input type="number" id="age" placeholder="Enter age" required />
+        </div>
+
+        <div class="field">
+          <label>Height (cm)</label>
+          <input type="number" id="height" placeholder="Enter height" required />
+        </div>
+
+        <div class="field">
+          <label>Weight (kg)</label>
+          <input type="number" id="weight" placeholder="Enter weight" required />
+        </div>
+
+        <div class="field">
+          <label>Gender</label>
+          <select id="gender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Activity Level</label>
+          <select id="activity">
+            <option value="sedentary">Sedentary</option>
+            <option value="moderate">Moderate</option>
+            <option value="active">Active</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Goal</label>
+          <select id="goal">
+            <option value="weight_loss">Weight Loss</option>
+            <option value="maintain">Maintain Weight</option>
+            <option value="weight_gain">Weight Gain</option>
+          </select>
+        </div>
+
+        <div class="full-width">
+          <button type="submit" class="primary-btn">
+            Generate Diet Plan
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- RESULT CARD -->
+    <section class="card" id="result"></section>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
