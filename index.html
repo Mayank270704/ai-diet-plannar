@@ -2,80 +2,418 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>AI Diet Planner</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Personalised 7-day diet plans with deterministic nutrition targets, grocery lists and an AI assistant." />
+  <meta name="color-scheme" content="light dark" />
+  <title>NutriPlan AI &middot; Personalised Diet Planner</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127822;</text></svg>" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-  <div class="app-container">
+<a class="skip-link" href="#main">Skip to main content</a>
 
-    <header class="header">
-      <h1>AI Diet Planner</h1>
-      <p>Your personalized nutrition assistant</p>
-    </header>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span class="brand-text">
+        <strong>NutriPlan AI</strong>
+        <small>Personalised nutrition planning</small>
+      </span>
+    </div>
+    <div class="topbar-actions">
+      <span id="ai-badge" class="badge badge-muted" title="Checking AI status">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="ai-badge-text">Checking&hellip;</span>
+      </span>
+      <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode">
+        <span aria-hidden="true">◐</span>
+      </button>
+    </div>
+  </div>
+</header>
 
-    <!-- USER INPUT CARD -->
-    <section class="card">
-      <h2>Tell us about you</h2>
+<main id="main">
 
-      <form id="diet-form" class="form-grid">
+  <!-- ============================ PROFILE FORM ============================ -->
+  <section class="panel" id="profile-panel" aria-labelledby="profile-heading">
+    <div class="panel-head">
+      <div>
+        <h1 id="profile-heading">Build your 7-day plan</h1>
+        <p class="muted">
+          Targets are calculated with the Mifflin&ndash;St Jeor equation, then meals are
+          assembled from a nutrition database to match them.
+        </p>
+      </div>
+    </div>
 
-        <div class="field">
-          <label>Age</label>
-          <input type="number" id="age" placeholder="Enter age" required />
+    <form id="profile-form" novalidate>
+
+      <fieldset class="fieldset">
+        <legend>About you</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="age">Age <span class="req" aria-hidden="true">*</span></label>
+            <input type="number" id="age" name="age" min="13" max="100" step="1"
+                   inputmode="numeric" placeholder="e.g. 28" required
+                   aria-describedby="age-error" />
+            <p class="hint">Years (13&ndash;100)</p>
+            <p class="field-error" id="age-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="gender">Sex at birth <span class="req" aria-hidden="true">*</span></label>
+            <select id="gender" name="gender" required aria-describedby="gender-error">
+              <option value="">Select&hellip;</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Prefer not to say</option>
+            </select>
+            <p class="hint">Used only for the BMR formula</p>
+            <p class="field-error" id="gender-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="height_cm">Height <span class="req" aria-hidden="true">*</span></label>
+            <div class="input-suffix">
+              <input type="number" id="height_cm" name="height_cm" min="120" max="230"
+                     step="0.5" inputmode="decimal" placeholder="e.g. 175" required
+                     aria-describedby="height_cm-error" />
+              <span class="suffix">cm</span>
+            </div>
+            <p class="field-error" id="height_cm-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="weight_kg">Current weight <span class="req" aria-hidden="true">*</span></label>
+            <div class="input-suffix">
+              <input type="number" id="weight_kg" name="weight_kg" min="30" max="300"
+                     step="0.1" inputmode="decimal" placeholder="e.g. 78" required
+                     aria-describedby="weight_kg-error" />
+              <span class="suffix">kg</span>
+            </div>
+            <p class="field-error" id="weight_kg-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="target_weight_kg">Target weight <span class="optional">optional</span></label>
+            <div class="input-suffix">
+              <input type="number" id="target_weight_kg" name="target_weight_kg"
+                     min="30" max="300" step="0.1" inputmode="decimal"
+                     placeholder="e.g. 72" aria-describedby="target_weight_kg-error" />
+              <span class="suffix">kg</span>
+            </div>
+            <p class="hint">Used for a rough timeline estimate</p>
+            <p class="field-error" id="target_weight_kg-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="activity_level">Activity level <span class="req" aria-hidden="true">*</span></label>
+            <select id="activity_level" name="activity_level" required
+                    aria-describedby="activity_level-error"></select>
+            <p class="field-error" id="activity_level-error" role="alert"></p>
+          </div>
         </div>
+      </fieldset>
 
-        <div class="field">
-          <label>Height (cm)</label>
-          <input type="number" id="height" placeholder="Enter height" required />
+      <fieldset class="fieldset">
+        <legend>Your goal</legend>
+        <div class="choice-row" role="radiogroup" aria-label="Goal">
+          <label class="choice">
+            <input type="radio" name="goal" value="weight_loss" checked />
+            <span class="choice-body">
+              <span class="choice-icon" aria-hidden="true">↓</span>
+              <span class="choice-title">Lose weight</span>
+              <span class="choice-sub">Gradual calorie deficit</span>
+            </span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="goal" value="maintain" />
+            <span class="choice-body">
+              <span class="choice-icon" aria-hidden="true">=</span>
+              <span class="choice-title">Maintain</span>
+              <span class="choice-sub">Stay at your current weight</span>
+            </span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="goal" value="weight_gain" />
+            <span class="choice-body">
+              <span class="choice-icon" aria-hidden="true">↑</span>
+              <span class="choice-title">Gain weight</span>
+              <span class="choice-sub">Controlled calorie surplus</span>
+            </span>
+          </label>
         </div>
+      </fieldset>
 
-        <div class="field">
-          <label>Weight (kg)</label>
-          <input type="number" id="weight" placeholder="Enter weight" required />
+      <fieldset class="fieldset">
+        <legend>Food preferences</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="diet">Dietary preference</label>
+            <select id="diet" name="diet" aria-describedby="diet-error"></select>
+            <p class="field-error" id="diet-error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="cuisine">Cuisine preference</label>
+            <select id="cuisine" name="cuisine" aria-describedby="cuisine-error"></select>
+            <p class="field-error" id="cuisine-error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="meals_per_day">Meals per day</label>
+            <select id="meals_per_day" name="meals_per_day"
+                    aria-describedby="meals_per_day-error"></select>
+            <p class="field-error" id="meals_per_day-error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="budget">Budget</label>
+            <select id="budget" name="budget" aria-describedby="budget-error"></select>
+            <p class="hint">Lower budgets avoid premium ingredients</p>
+            <p class="field-error" id="budget-error" role="alert"></p>
+          </div>
         </div>
+      </fieldset>
 
+      <fieldset class="fieldset">
+        <legend>Allergies &amp; exclusions</legend>
         <div class="field">
-          <label>Gender</label>
-          <select id="gender">
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-          </select>
+          <span class="label-like" id="allergies-label">Allergies</span>
+          <div class="checkbox-grid" id="allergies" role="group"
+               aria-labelledby="allergies-label"></div>
+          <p class="hint">
+            These are hard filters &mdash; nothing containing them will ever appear in
+            your plan or assistant replies.
+          </p>
         </div>
-
+        <div class="grid">
+          <div class="field">
+            <label for="avoid_foods">Foods to avoid</label>
+            <input type="text" id="avoid_foods" name="avoid_foods"
+                   placeholder="e.g. mushroom, prawns" aria-describedby="avoid_foods-hint" />
+            <p class="hint" id="avoid_foods-hint">Comma separated. Excluded completely.</p>
+          </div>
+          <div class="field">
+            <label for="dislikes">Foods you dislike</label>
+            <input type="text" id="dislikes" name="dislikes"
+                   placeholder="e.g. okra, brinjal" aria-describedby="dislikes-hint" />
+            <p class="hint" id="dislikes-hint">
+              Avoided where possible, relaxed only if nothing else fits.
+            </p>
+          </div>
+        </div>
         <div class="field">
-          <label>Activity Level</label>
-          <select id="activity">
-            <option value="sedentary">Sedentary</option>
-            <option value="moderate">Moderate</option>
-            <option value="active">Active</option>
-          </select>
+          <label for="notes">Anything else? <span class="optional">optional</span></label>
+          <textarea id="notes" name="notes" rows="2" maxlength="500"
+                    placeholder="e.g. I train in the evening and cook only once a day"></textarea>
+          <p class="hint">
+            Please don&rsquo;t enter medical details &mdash; this is not a medical service.
+          </p>
         </div>
+      </fieldset>
 
-        <div class="field">
-          <label>Goal</label>
-          <select id="goal">
-            <option value="weight_loss">Weight Loss</option>
-            <option value="maintain">Maintain Weight</option>
-            <option value="weight_gain">Weight Gain</option>
-          </select>
-        </div>
+      <div class="form-error" id="form-error" role="alert" hidden></div>
 
-        <div class="full-width">
-          <button type="submit" class="primary-btn">
-            Generate Diet Plan
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg" id="generate-btn">
+          <span class="btn-label">Generate my 7-day plan</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="reset-btn">Reset form</button>
+        <button type="button" class="btn btn-ghost" id="demo-btn">Fill sample data</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============================ LOADING ============================ -->
+  <section class="panel skeleton-panel" id="loading-panel" hidden aria-live="polite">
+    <div class="loading-head">
+      <div class="spinner spinner-lg" aria-hidden="true"></div>
+      <div>
+        <h2 id="loading-title">Building your plan&hellip;</h2>
+        <p class="muted" id="loading-sub">Calculating targets and assembling meals</p>
+      </div>
+    </div>
+    <div class="skeleton-grid">
+      <div class="skeleton"></div><div class="skeleton"></div>
+      <div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+  </section>
+
+  <!-- ============================ EMPTY STATE ============================ -->
+  <section class="panel empty-state" id="empty-panel">
+    <div class="empty-art" aria-hidden="true">🥗</div>
+    <h2>No plan yet</h2>
+    <p class="muted">
+      Fill in the form above and we&rsquo;ll build a full week of meals around your
+      calorie and macro targets &mdash; with a grocery list to match.
+    </p>
+  </section>
+
+  <!-- ============================ RESULTS ============================ -->
+  <div id="results" hidden>
+
+    <!-- Nutrition summary -->
+    <section class="panel" aria-labelledby="summary-heading">
+      <div class="panel-head">
+        <h2 id="summary-heading">Your daily targets</h2>
+        <div class="panel-head-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="edit-profile-btn">
+            Edit profile
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="regenerate-plan-btn">
+            <span class="btn-label">Regenerate whole plan</span>
+            <span class="spinner" aria-hidden="true"></span>
           </button>
         </div>
+      </div>
 
-      </form>
+      <div id="notices"></div>
+
+      <div class="stat-row" id="stat-row"></div>
+
+      <div class="viz-row">
+        <div class="viz-card">
+          <h3>Calorie budget</h3>
+          <div class="calorie-viz" id="calorie-viz"></div>
+        </div>
+        <div class="viz-card">
+          <h3>Macro split</h3>
+          <div class="macro-viz" id="macro-viz"></div>
+        </div>
+      </div>
+
+      <div class="ai-explain" id="ai-explain" hidden>
+        <div class="ai-explain-head">
+          <h3>Why this plan</h3>
+          <span class="badge badge-sm" id="explain-mode"></span>
+        </div>
+        <div class="ai-explain-body" id="ai-explain-body"></div>
+      </div>
     </section>
 
-    <!-- RESULT CARD -->
-    <section class="card" id="result"></section>
+    <!-- Tabs -->
+    <div class="tabs" role="tablist" aria-label="Plan sections">
+      <button role="tab" class="tab is-active" id="tab-plan"
+              aria-controls="view-plan" aria-selected="true">7-day plan</button>
+      <button role="tab" class="tab" id="tab-grocery"
+              aria-controls="view-grocery" aria-selected="false">Grocery list</button>
+      <button role="tab" class="tab" id="tab-progress"
+              aria-controls="view-progress" aria-selected="false">Progress</button>
+      <button role="tab" class="tab" id="tab-assistant"
+              aria-controls="view-assistant" aria-selected="false">Assistant</button>
+    </div>
 
+    <!-- PLAN -->
+    <section class="panel" id="view-plan" role="tabpanel" aria-labelledby="tab-plan">
+      <div class="day-nav" id="day-nav" role="tablist" aria-label="Day of the week"></div>
+      <div id="day-container"></div>
+    </section>
+
+    <!-- GROCERY -->
+    <section class="panel" id="view-grocery" role="tabpanel"
+             aria-labelledby="tab-grocery" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Grocery list</h2>
+          <p class="muted" id="grocery-summary"></p>
+        </div>
+        <div class="panel-head-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="grocery-clear-btn">
+            Clear ticks
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="grocery-copy-btn">
+            Copy list
+          </button>
+        </div>
+      </div>
+      <div id="grocery-list"></div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="panel" id="view-progress" role="tabpanel"
+             aria-labelledby="tab-progress" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Progress</h2>
+          <p class="muted">
+            Logged in this browser only &mdash; nothing is sent to the server.
+          </p>
+        </div>
+      </div>
+
+      <form id="progress-form" class="progress-form">
+        <div class="field">
+          <label for="log-date">Date</label>
+          <input type="date" id="log-date" required />
+        </div>
+        <div class="field">
+          <label for="log-weight">Weight (kg)</label>
+          <input type="number" id="log-weight" min="30" max="300" step="0.1"
+                 inputmode="decimal" placeholder="e.g. 77.4" required />
+        </div>
+        <div class="field">
+          <label for="log-adherence">Adherence</label>
+          <select id="log-adherence">
+            <option value="">Not recorded</option>
+            <option value="on-track">On track</option>
+            <option value="partial">Partly followed</option>
+            <option value="off-track">Off track</option>
+          </select>
+        </div>
+        <div class="field field-note">
+          <label for="log-note">Note <span class="optional">optional</span></label>
+          <input type="text" id="log-note" maxlength="120" placeholder="e.g. travelled" />
+        </div>
+        <button type="submit" class="btn btn-primary">Add entry</button>
+      </form>
+      <p class="field-error" id="progress-error" role="alert"></p>
+
+      <div id="progress-summary"></div>
+      <div id="progress-chart"></div>
+      <div id="progress-entries"></div>
+    </section>
+
+    <!-- ASSISTANT -->
+    <section class="panel" id="view-assistant" role="tabpanel"
+             aria-labelledby="tab-assistant" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Diet assistant</h2>
+          <p class="muted" id="assistant-mode-note"></p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="chat-clear-btn">
+          Clear chat
+        </button>
+      </div>
+
+      <div class="chat-suggestions" id="chat-suggestions"></div>
+      <div class="chat-log" id="chat-log" aria-live="polite" aria-atomic="false"></div>
+
+      <form id="chat-form" class="chat-form">
+        <label class="sr-only" for="chat-input">Ask the assistant</label>
+        <input type="text" id="chat-input" maxlength="1000" autocomplete="off"
+               placeholder="e.g. What can I replace paneer with?" />
+        <button type="submit" class="btn btn-primary" id="chat-send">
+          <span class="btn-label">Send</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+      <p class="field-error" id="chat-error" role="alert"></p>
+    </section>
   </div>
+</main>
 
-  <script src="script.js"></script>
+<footer class="footer">
+  <p id="disclaimer">
+    General nutrition information, not medical advice. Talk to a doctor or
+    registered dietitian about medical conditions, medication or pregnancy.
+  </p>
+  <p class="muted small" id="footer-meta"></p>
+</footer>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+<script src="script.js"></script>
 </body>
 </html>

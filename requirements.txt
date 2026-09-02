@@ -1,0 +1,6 @@
+# Runtime dependencies
+Flask>=3.0,<4.0
+
+# Optional: enables the live Claude integration.
+# Without it the app runs in local fallback mode (see README).
+anthropic>=0.40.0
